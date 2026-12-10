@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "WeatherCity": {
+      "title": "WeatherCity",
+      "description": "A saved city pinned to the user's home weather grid.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the city."
+        },
+        "country": {
+          "type": "string",
+          "description": "Country name."
+        },
+        "admin1": {
+          "type": "string",
+          "description": "Administrative region/state."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude in decimal degrees."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude in decimal degrees."
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display order on the home grid."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "country",
+        "admin1",
+        "latitude",
+        "longitude",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WeatherSettings": {
+      "title": "WeatherSettings",
+      "description": "User preferences for theme, accent color, units, animations, and language.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "LIGHT", "DARK"],
+          "description": "App theme mode."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["SYSTEM", "SKY_BLUE", "OCEAN_TEAL", "AMBER_SUN", "AURORA_VIOLET", "CORAL_SUNSET"],
+          "description": "Accent palette or system dynamic color."
+        },
+        "tempUnit": {
+          "type": "string",
+          "enum": ["CELSIUS", "FAHRENHEIT"],
+          "description": "Temperature unit (CELSIUS default)."
+        },
+        "windUnit": {
+          "type": "string",
+          "enum": ["MS", "KMH"],
+          "description": "Wind speed unit."
+        },
+        "pressureUnit": {
+          "type": "string",
+          "enum": ["MMHG", "HPA"],
+          "description": "Atmospheric pressure unit."
+        },
+        "animationsEnabled": {
+          "type": "boolean",
+          "description": "Whether animated weather effects on cards are enabled."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["RU", "EN"],
+          "description": "UI language."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "themeMode",
+        "accentColor",
+        "tempUnit",
+        "windUnit",
+        "pressureUnit",
+        "animationsEnabled",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/weather_cities/{cityId}": {
+      "schema": { "$ref": "#/entities/WeatherCity" },
+      "description": "User-scoped saved weather cities."
+    },
+    "/users/{userId}/weather_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WeatherSettings" },
+      "description": "User-scoped weather app preferences."
+    }
+  }
+}

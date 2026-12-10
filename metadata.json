@@ -1,0 +1,6 @@
+{
+  "name": "mdmeteo",
+  "description": "Material Design 3 weather app with Open-Meteo forecasts, animated Canvas weather effects, Liquid Glass sidebar, and optional Google/Firestore cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

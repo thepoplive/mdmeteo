@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidWeatherCity(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.country is string && data.country.size() <= 120 &&
+             data.admin1 is string && data.admin1.size() <= 120 &&
+             data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000;
+    }
+
+    function isValidWeatherSettings(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.themeMode is string && data.themeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
+             data.accentColor is string && data.accentColor in ['SYSTEM', 'SKY_BLUE', 'OCEAN_TEAL', 'AMBER_SUN', 'AURORA_VIOLET', 'CORAL_SUNSET'] &&
+             data.tempUnit is string && data.tempUnit in ['CELSIUS', 'FAHRENHEIT'] &&
+             data.windUnit is string && data.windUnit in ['MS', 'KMH'] &&
+             data.pressureUnit is string && data.pressureUnit in ['MMHG', 'HPA'] &&
+             data.animationsEnabled is bool &&
+             data.language is string && data.language in ['RU', 'EN'];
+    }
+
+    match /users/{userId}/weather_cities/{cityId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(cityId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(cityId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'country', 'admin1',
+                         'latitude', 'longitude', 'sortOrder',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'country', 'admin1',
+                         'latitude', 'longitude', 'sortOrder',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidWeatherCity(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidWeatherCity(incoming()) &&
+                       request.auth.uid == userId &&
+                       isValidId(cityId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'country', 'admin1', 'latitude', 'longitude', 'sortOrder', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(cityId);
+    }
+
+    match /users/{userId}/weather_settings/{settingId} {
+      allow get: if isSignedIn() && request.auth.uid == userId && isValidId(settingId);
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == userId &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'themeMode', 'accentColor', 'tempUnit',
+                         'windUnit', 'pressureUnit', 'animationsEnabled',
+                         'language', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'themeMode', 'accentColor', 'tempUnit',
+                         'windUnit', 'pressureUnit', 'animationsEnabled',
+                         'language', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidWeatherSettings(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidWeatherSettings(incoming()) &&
+                       request.auth.uid == userId &&
+                       isValidId(settingId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'themeMode', 'accentColor', 'tempUnit',
+                         'windUnit', 'pressureUnit', 'animationsEnabled',
+                         'language', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(settingId);
+    }
+  }
+}

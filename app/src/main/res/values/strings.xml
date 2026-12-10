@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">mdmeteo</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_back">Go back</string>
+    <string name="cd_refresh">Refresh weather</string>
+    <string name="cd_weather_icon">Weather condition icon</string>
+    <string name="cd_user_avatar">Google account avatar</string>
+</resources>
